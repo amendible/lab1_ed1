@@ -2,40 +2,84 @@ package restaurante;
 
 import javax.swing.*;
 import java.awt.*;
+import java.net.URL;
 
 /**
- * Interfaz gráfica principal del sistema de restaurante.
- * Presenta un menú con botones agrupados por módulo.
+ * Interfaz gráfica principal - El Salchipapón
+ * Laboratorio 1 - Estructura de Datos I
  */
 public class MenuPrincipal extends JFrame {
 
+    private static final Color ROJO        = new Color(180, 30, 30);
+    private static final Color ROJO_OSCURO = new Color(120, 15, 15);
+    private static final Color AMARILLO    = new Color(230, 160, 0);
+    private static final Color FONDO       = new Color(245, 240, 230);
+    private static final Color GRIS_CLARO  = new Color(235, 228, 215);
+
     public MenuPrincipal() {
-        setTitle("🍽️  Sistema de Gestión - Restaurante");
-        setSize(520, 620);
+        setTitle("El Salchipapon - Sistema de Gestion");
+        setSize(520, 660);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
+        cargarIcono();
 
-        // ─── Panel principal ───────────────────────────────────────────────
         JPanel panelPrincipal = new JPanel(new BorderLayout());
-        panelPrincipal.setBackground(new Color(245, 245, 245));
+        panelPrincipal.setBackground(FONDO);
+        panelPrincipal.add(crearHeader(),    BorderLayout.NORTH);
+        panelPrincipal.add(crearContenido(), BorderLayout.CENTER);
+        panelPrincipal.add(crearFooter(),    BorderLayout.SOUTH);
+        add(panelPrincipal);
+    }
 
-        // ─── Encabezado ────────────────────────────────────────────────────
-        JPanel header = new JPanel();
-        header.setBackground(new Color(44, 62, 80));
-        header.setBorder(BorderFactory.createEmptyBorder(15, 10, 15, 10));
-        JLabel titulo = new JLabel("🍽️  Sistema de Gestión de Restaurante");
-        titulo.setFont(new Font("Arial", Font.BOLD, 16));
-        titulo.setForeground(Color.WHITE);
-        header.add(titulo);
+    // ─── Header con logo y nombre ──────────────────────────────────────────
+    private JPanel crearHeader() {
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(ROJO_OSCURO);
+        header.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
 
-        // ─── Panel de módulos ──────────────────────────────────────────────
-        JPanel contenido = new JPanel(new GridLayout(4, 1, 0, 12));
-        contenido.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
-        contenido.setBackground(new Color(245, 245, 245));
+        // Logo
+        JLabel logoLabel = new JLabel();
+        URL logoUrl = getClass().getResource("salchipapon_logo.png");
+        if (logoUrl != null) {
+           ImageIcon iconoOriginal = new ImageIcon(logoUrl);
+int alturaDeseada = 90;
+int anchoOriginal = iconoOriginal.getIconWidth();
+int altoOriginal  = iconoOriginal.getIconHeight();
+int anchoProporcional = (anchoOriginal * alturaDeseada) / altoOriginal;
+Image imgEscalada = iconoOriginal.getImage()
+        .getScaledInstance(anchoProporcional, alturaDeseada, Image.SCALE_SMOOTH);
+logoLabel.setIcon(new ImageIcon(imgEscalada));
+        }
+        logoLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
 
-        contenido.add(crearModulo("🥗  PLATOS",
-                new Color(41, 128, 185),
+        // Textos
+        JPanel textos = new JPanel(new GridLayout(2, 1));
+        textos.setBackground(ROJO_OSCURO);
+
+        JLabel nombre = new JLabel("El Salchipapon");
+        nombre.setFont(new Font("Arial", Font.BOLD, 22));
+        nombre.setForeground(AMARILLO);
+
+        JLabel subtitulo = new JLabel("Restaurante de Comida Rapida  |  Sistema de Gestion");
+        subtitulo.setFont(new Font("Arial", Font.PLAIN, 11));
+        subtitulo.setForeground(new Color(220, 200, 180));
+
+        textos.add(nombre);
+        textos.add(subtitulo);
+
+        header.add(logoLabel, BorderLayout.WEST);
+        header.add(textos,    BorderLayout.CENTER);
+        return header;
+    }
+
+    // ─── Módulos con botones ───────────────────────────────────────────────
+    private JPanel crearContenido() {
+        JPanel contenido = new JPanel(new GridLayout(4, 1, 0, 10));
+        contenido.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        contenido.setBackground(FONDO);
+
+        contenido.add(crearModulo("PLATOS", ROJO,
                 new String[]{"Agregar plato", "Listar platos", "Actualizar plato", "Eliminar plato"},
                 new Runnable[]{
                     () -> GestorPlatos.crear(),
@@ -44,8 +88,7 @@ public class MenuPrincipal extends JFrame {
                     () -> GestorPlatos.eliminar()
                 }));
 
-        contenido.add(crearModulo("🪑  MESAS",
-                new Color(39, 174, 96),
+        contenido.add(crearModulo("MESAS", new Color(39, 140, 80),
                 new String[]{"Agregar mesa", "Listar mesas", "Actualizar estado", "Eliminar mesa"},
                 new Runnable[]{
                     () -> GestorMesas.crear(),
@@ -54,8 +97,7 @@ public class MenuPrincipal extends JFrame {
                     () -> GestorMesas.eliminar()
                 }));
 
-        contenido.add(crearModulo("📋  PEDIDOS",
-                new Color(142, 68, 173),
+        contenido.add(crearModulo("PEDIDOS", new Color(130, 60, 160),
                 new String[]{"Nuevo pedido", "Agregar plato", "Consultar pedido", "Cerrar pedido", "Cancelar pedido"},
                 new Runnable[]{
                     () -> GestorPedidos.crearPedido(),
@@ -65,71 +107,66 @@ public class MenuPrincipal extends JFrame {
                     () -> GestorPedidos.cancelarPedido()
                 }));
 
-        contenido.add(crearModulo("📊  REPORTES",
-                new Color(192, 57, 43),
-                new String[]{"Top 5 platos más vendidos", "Pedidos abiertos"},
+        contenido.add(crearModulo("REPORTES", new Color(180, 100, 0),
+                new String[]{"Top 5 platos mas vendidos", "Pedidos abiertos"},
                 new Runnable[]{
                     () -> Reportes.top5Platos(),
                     () -> Reportes.pedidosAbiertos()
                 }));
 
-        // ─── Footer ────────────────────────────────────────────────────────
-        JPanel footer = new JPanel();
-        footer.setBackground(new Color(44, 62, 80));
-        footer.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
-        JLabel pie = new JLabel("Estructura de Datos I  |  Laboratorio 1  |  2026");
-        pie.setFont(new Font("Arial", Font.PLAIN, 11));
-        pie.setForeground(new Color(180, 180, 180));
-        footer.add(pie);
-
-        panelPrincipal.add(header, BorderLayout.NORTH);
-        panelPrincipal.add(contenido, BorderLayout.CENTER);
-        panelPrincipal.add(footer, BorderLayout.SOUTH);
-
-        add(panelPrincipal);
+        return contenido;
     }
 
-    /**
-     * Crea un panel de módulo con título y botones para cada operación.
-     */
-    private JPanel crearModulo(String titulo, Color color,
-                                String[] nombresBotones, Runnable[] acciones) {
-        JPanel modulo = new JPanel(new BorderLayout(0, 6));
-        modulo.setBackground(new Color(245, 245, 245));
+    // ─── Footer ───────────────────────────────────────────────────────────
+    private JPanel crearFooter() {
+        JPanel footer = new JPanel();
+        footer.setBackground(ROJO_OSCURO);
+        footer.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+        JLabel pie = new JLabel("Estructura de Datos I  |  Laboratorio 1  |  Universidad del Norte  |  2026");
+        pie.setFont(new Font("Arial", Font.PLAIN, 10));
+        pie.setForeground(new Color(190, 170, 150));
+        footer.add(pie);
+        return footer;
+    }
 
-        // Título del módulo
+    // ─── Crear módulo con título y botones ────────────────────────────────
+    private JPanel crearModulo(String titulo, Color color,
+                                String[] nombres, Runnable[] acciones) {
+        JPanel modulo = new JPanel(new BorderLayout(0, 4));
+        modulo.setBackground(FONDO);
+
         JLabel label = new JLabel("  " + titulo);
         label.setFont(new Font("Arial", Font.BOLD, 13));
         label.setForeground(Color.WHITE);
         label.setOpaque(true);
         label.setBackground(color);
-        label.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
+        label.setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
         modulo.add(label, BorderLayout.NORTH);
 
-        // Botones
-        JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
-        botones.setBackground(new Color(235, 235, 235));
-        botones.setBorder(BorderFactory.createLineBorder(color.brighter(), 1));
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 5));
+        botones.setBackground(GRIS_CLARO);
+        botones.setBorder(BorderFactory.createLineBorder(color, 1));
 
-        for (int i = 0; i < nombresBotones.length; i++) {
-            JButton btn = new JButton(nombresBotones[i]);
+        for (int i = 0; i < nombres.length; i++) {
+            JButton btn = new JButton(nombres[i]);
             btn.setFont(new Font("Arial", Font.PLAIN, 12));
             btn.setFocusPainted(false);
             btn.setBackground(Color.WHITE);
+            btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             btn.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(color, 1),
                     BorderFactory.createEmptyBorder(4, 10, 4, 10)));
-            btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
             final Runnable accion = acciones[i];
             btn.addActionListener(e -> accion.run());
 
-            // Hover
-            Color colorBase = Color.WHITE;
-            Color colorHover = new Color(color.getRed(), color.getGreen(), color.getBlue(), 40);
             btn.addMouseListener(new java.awt.event.MouseAdapter() {
-                public void mouseEntered(java.awt.event.MouseEvent e) { btn.setBackground(new Color(230, 240, 255)); }
-                public void mouseExited(java.awt.event.MouseEvent e)  { btn.setBackground(colorBase); }
+                public void mouseEntered(java.awt.event.MouseEvent e) {
+                    btn.setBackground(new Color(255, 245, 220));
+                }
+                public void mouseExited(java.awt.event.MouseEvent e) {
+                    btn.setBackground(Color.WHITE);
+                }
             });
 
             botones.add(btn);
@@ -137,5 +174,13 @@ public class MenuPrincipal extends JFrame {
 
         modulo.add(botones, BorderLayout.CENTER);
         return modulo;
+    }
+
+    // ─── Icono de la ventana ──────────────────────────────────────────────
+    private void cargarIcono() {
+        URL iconUrl = getClass().getResource("salchipapon_logo.png");
+        if (iconUrl != null) {
+            setIconImage(new ImageIcon(iconUrl).getImage());
+        }
     }
 }
